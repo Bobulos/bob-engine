@@ -1,5 +1,6 @@
 use crate::runtime::assets::{AssetHandle, AssetStore};
 use crate::runtime::rendering::TilemapRenderer;
+use crate::runtime::rendering::sprite_rendering::components::sprite;
 use crate::runtime::rendering::tilemap_rendering::TilemapInstance;
 use crate::runtime::rendering::InstanceLayout;
 use crate::runtime::rendering::camera::Camera;
@@ -243,6 +244,7 @@ impl Renderer {
         asset_handle: AssetHandle,
         instances: &[I],
         pipeline_key: PipelineKey,
+        
     ) -> usize {
         let tex_bytes = self
             .asset_store
@@ -264,7 +266,14 @@ impl Renderer {
 
         let instance_buffer = self.create_instance_buffer_raw(&raw, instances.len());
         //let bind_group = self.create_default_bind_group(&tex, &pipeline_key);
-        let cam = self.camera_buffer.as_ref().unwrap();
+        let mut cam = match pipeline_key {
+            PipelineKey::GuiShape => self.gui_camera_buffer.as_ref().unwrap(),
+            PipelineKey::Sprite => self.camera_buffer.as_ref().unwrap(),
+            PipelineKey::SpriteAdditive => self.camera_buffer.as_ref().unwrap(),
+            PipelineKey::GuiText => self.gui_camera_buffer.as_ref().unwrap(),
+            PipelineKey::Tilemap => self.camera_buffer.as_ref().unwrap(),
+        };
+        
         let bind_group_layout = I::bind_group_layout(self.device());
         let bind_group = I::bind_group(
             self.device(), &bind_group_layout, &cam, &texture);
@@ -617,6 +626,7 @@ impl Renderer {
 
         self.msaa_texture = Some(self.create_msaa_texture());
     }
+
     fn init_camera(&mut self) {
         let config = self.config.as_ref().unwrap();
         self.camera.viewport_width = config.width;

@@ -32,7 +32,7 @@ impl SystemBase for GuiTextRenderSystem {
         let mut i: usize = 0;
         world.for_each3_mut::<GuiTextBox, GuiTransform, BatchHandle>(
             |_entity, txt, transform, batch_handle| {
-                if batch_handle.index != usize::MAX && txt.dirty && txt.visible {
+                if batch_handle.index != usize::MAX && txt.visible {
 
                     //println!("running text rendering");
                     txt.dirty = false;
